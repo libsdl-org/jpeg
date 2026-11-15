@@ -2,7 +2,7 @@
  * jmemmgr.c
  *
  * Copyright (C) 1991-1997, Thomas G. Lane.
- * Modified 2011-2019 by Guido Vollbeding.
+ * Modified 2011-2026 by Guido Vollbeding.
  * This file is part of the Independent JPEG Group's software.
  * For conditions of distribution and use, see the accompanying README file.
  *
@@ -35,6 +35,7 @@
 #ifndef HAVE_STDLIB_H		/* <stdlib.h> should declare getenv() */
 extern char * getenv JPP((const char * name));
 #endif
+#include <limits.h>		/* for LONG_MAX (JPEGMEM range checks) */
 #endif
 
 
@@ -1091,11 +1092,11 @@ jinit_memory_mgr (j_common_ptr cinfo)
   /* Declare ourselves open for business */
   cinfo->mem = &mem->pub;
 
-  /* Check for an environment variable JPEGMEM; if found, override the
-   * default max_memory setting from jpeg_mem_init.  Note that the
-   * surrounding application may again override this value.
-   * If your system doesn't support getenv(), define NO_GETENV to disable
-   * this feature.
+  /* Check for an environment variable JPEGMEM; if found, override
+   * the default max_memory setting from jpeg_mem_init.  Note that
+   * the surrounding application may again override this value.
+   * If your system doesn't support getenv(), define NO_GETENV
+   * to disable this feature.
    */
 #ifndef NO_GETENV
   { char * memenv;
@@ -1104,9 +1105,12 @@ jinit_memory_mgr (j_common_ptr cinfo)
       char ch = 'x';
 
       if (sscanf(memenv, "%ld%c", &max_to_use, &ch) > 0) {
-	if (ch == 'm' || ch == 'M')
-	  max_to_use *= 1000L;
-	mem->pub.max_memory_to_use = max_to_use * 1000L;
+	if (max_to_use >= 0) {		/* avoid out-of-range settings */
+	  if ((ch == 'm' || ch == 'M') && max_to_use <= LONG_MAX / 1000L)
+	    max_to_use *= 1000L;
+	  if (max_to_use <= LONG_MAX / 1000L)
+	    mem->pub.max_memory_to_use = max_to_use * 1000L;
+	}
       }
     }
   }

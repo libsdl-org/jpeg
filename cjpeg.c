@@ -2,7 +2,7 @@
  * cjpeg.c
  *
  * Copyright (C) 1991-1998, Thomas G. Lane.
- * Modified 2003-2013 by Guido Vollbeding.
+ * Modified 2003-2026 by Guido Vollbeding.
  * This file is part of the Independent JPEG Group's software.
  * For conditions of distribution and use, see the accompanying README file.
  *
@@ -344,8 +344,12 @@ parse_switches (j_compress_ptr cinfo, int argc, char **argv,
 	usage();
       if (sscanf(argv[argn], "%ld%c", &lval, &ch) < 1)
 	usage();
-      if (ch == 'm' || ch == 'M')
+      if (lval < 0)		/* avoid out-of-range settings */
+	usage();
+      if ((ch == 'm' || ch == 'M') && lval <= LONG_MAX / 1000L)
 	lval *= 1000L;
+      if (lval > LONG_MAX / 1000L)
+	usage();
       cinfo->mem->max_memory_to_use = lval * 1000L;
 
     } else if (keymatch(arg, "nosmooth", 3)) {

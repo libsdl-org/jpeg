@@ -1,6 +1,6 @@
 USING THE IJG JPEG LIBRARY
 
-Copyright (C) 1994-2023, Thomas G. Lane, Guido Vollbeding.
+Copyright (C) 1994-2026, Thomas G. Lane, Guido Vollbeding.
 This file is part of the Independent JPEG Group's software.
 For conditions of distribution and use, see the accompanying README file.
 
@@ -1962,10 +1962,19 @@ The first of these benefits only requires interspersing calls to
 jpeg_consume_input() with your display operations and any other processing
 you may be doing.  To avoid wasting cycles due to backtracking, it's best to
 call jpeg_consume_input() only after a hundred or so new bytes have arrived.
-This is discussed further under "I/O suspension", above.  (Note: the JPEG
-library currently is not thread-safe.  You must not call jpeg_consume_input()
-from one thread of control if a different library routine is working on the
-same JPEG object in another thread.)
+This is discussed further under "I/O suspension", above.
+
+Threading: the JPEG library is not thread-safe with respect to a single
+JPEG object.  You must not call jpeg_consume_input() from one thread of
+control if a different library routine is working on the same JPEG object
+in another thread; the same restriction applies to every other entry
+point.  Separate JPEG objects may be used concurrently from separate
+threads: the library maintains no shared mutable state between objects
+(each object carries its own memory manager, error handler, and working
+state, and the only file-scope data is read-only constant tables).
+Note that the environment variable JPEGMEM, if present, is read when
+a JPEG object is created; an application that modifies its environment
+concurrently with object creation must provide its own synchronization.
 
 When input arrives fast enough that more than one new scan is available
 before you start a new output pass, you may as well skip the output pass

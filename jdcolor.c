@@ -2,7 +2,7 @@
  * jdcolor.c
  *
  * Copyright (C) 1991-1997, Thomas G. Lane.
- * Modified 2011-2025 by Guido Vollbeding.
+ * Modified 2011-2026 by Guido Vollbeding.
  * This file is part of the Independent JPEG Group's software.
  * For conditions of distribution and use, see the accompanying README file.
  *
@@ -88,9 +88,8 @@ typedef my_color_deconverter * my_cconvert_ptr;
  * For even more speed, we avoid doing any multiplications in the inner loop
  * by precalculating the constants times Cb and Cr for all possible values.
  * For 8-bit JSAMPLEs this is very reasonable (only 256 entries per table);
- * for 9-bit to 12-bit samples it is still acceptable.  It's not very
- * reasonable for 16-bit samples, but if you want lossless storage
- * you shouldn't be changing colorspace anyway.
+ * for 9-bit to 12-bit samples it is still acceptable.
+ * It's not very reasonable for 16-bit samples.
  * The Cr=>R and Cb=>B values can be rounded to integers in advance;
  * the values for the G calculation are left scaled up,
  * since we must add them together before rounding.

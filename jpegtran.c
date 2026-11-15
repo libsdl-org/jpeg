@@ -1,7 +1,7 @@
 /*
  * jpegtran.c
  *
- * Copyright (C) 1995-2025, Thomas G. Lane, Guido Vollbeding.
+ * Copyright (C) 1995-2026, Thomas G. Lane, Guido Vollbeding.
  * This file is part of the Independent JPEG Group's software.
  * For conditions of distribution and use, see the accompanying README file.
  *
@@ -266,8 +266,12 @@ parse_switches (j_compress_ptr cinfo, int argc, char **argv,
 	usage();
       if (sscanf(argv[argn], "%ld%c", &lval, &ch) < 1)
 	usage();
-      if (ch == 'm' || ch == 'M')
+      if (lval < 0)		/* avoid out-of-range settings */
+	usage();
+      if ((ch == 'm' || ch == 'M') && lval <= LONG_MAX / 1000L)
 	lval *= 1000L;
+      if (lval > LONG_MAX / 1000L)
+	usage();
       cinfo->mem->max_memory_to_use = lval * 1000L;
 
     } else if (keymatch(arg, "optimize", 1) || keymatch(arg, "optimise", 1)) {

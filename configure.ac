@@ -5,7 +5,7 @@
 # Configure script for IJG libjpeg
 #
 
-AC_INIT([libjpeg], [10.0.0])
+AC_INIT([libjpeg], [10.1.0])
 
 # Directory where autotools helper scripts lives.
 AC_CONFIG_AUX_DIR([.])
@@ -351,6 +351,28 @@ if test "x$MAXMEM" != xno; then
                               [The mktemp() function is not available.])])])
 fi
 AC_SUBST([MEMORYMGR])
+
+dnl Option: enable -Wunsafe-buffer-usage diagnostics (Clang).
+dnl Opt-in: the default build stays diagnostic-clean; developers and
+dnl security audits can build with the flag to keep the unsafe-buffer
+dnl baseline from growing backsliding.
+AC_ARG_ENABLE([unsafe-buffer-usage],
+  [AS_HELP_STRING([--enable-unsafe-buffer-usage],
+    [add Clang -Wunsafe-buffer-usage diagnostics to the build @<:@default=no@:>@])],
+  [], [enable_unsafe_buffer_usage=no])
+UNSAFE_BUFFER_USAGE_CFLAGS=
+if test "x$enable_unsafe_buffer_usage" = xyes; then
+  AC_MSG_CHECKING([whether $CC accepts -Wunsafe-buffer-usage])
+  ac_save_CFLAGS="$CFLAGS"
+  CFLAGS="$CFLAGS -Werror -Wunsafe-buffer-usage"
+  AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
+    [AC_MSG_RESULT(yes)
+     UNSAFE_BUFFER_USAGE_CFLAGS="-Wunsafe-buffer-usage"],
+    [AC_MSG_RESULT(no)
+     AC_MSG_WARN([-Wunsafe-buffer-usage not supported by this compiler; continuing without])])
+  CFLAGS="$ac_save_CFLAGS"
+fi
+AC_SUBST([UNSAFE_BUFFER_USAGE_CFLAGS])
 
 # Extract the library version IDs from jpeglib.h.
 AC_MSG_CHECKING([libjpeg version number])

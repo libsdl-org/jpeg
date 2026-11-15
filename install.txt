@@ -1,6 +1,6 @@
 INSTALLATION INSTRUCTIONS for the Independent JPEG Group's JPEG software
 
-Copyright (C) 1991-2025, Thomas G. Lane, Guido Vollbeding.
+Copyright (C) 1991-2026, Thomas G. Lane, Guido Vollbeding.
 This file is part of the Independent JPEG Group's software.
 For conditions of distribution and use, see the accompanying README file.
 
@@ -126,6 +126,14 @@ This is discussed in more detail under "Selecting a memory manager", below.
 You probably don't need to worry about this on reasonably-sized Unix machines,
 unless you plan to process very large images.
 
+* Developers and security auditors can build the software with Clang's
+"-Wunsafe-buffer-usage" diagnostics enabled, which flag every C-style
+pointer indexing site.  The codebase currently emits a known, audited
+baseline of such diagnostics (see the file coderules.txt for coding
+conventions); the option exists to keep that baseline from growing.
+To enable, give the option "--enable-unsafe-buffer-usage".
+The build is unchanged if the compiler does not support the flag.
+
 Configure has some other features that are useful if you are cross-compiling
 or working in a network of multiple machine types; but if you need those
 features, you probably already know how to use them.
@@ -153,7 +161,7 @@ makefile.vs	jconfig.vc	Windows, MS Visual C++ 6 Developer Studio
 make*.vc6
 makefile.vs	jconfig.vc	Windows, Visual Studio 2019-2026 version 16-18
 make*.v16
-makefile.b32	jconfig.vc	Windows, C++Builder/RAD Studio 12
+makefile.b32	jconfig.vc	Windows, C++Builder/RAD Studio 12-13
 mak*jpeg.bcb
 makefile.b32	jconfig.vc	Windows, Embarcadero C++ for Win32 (bcc32)
 makefile.c32	jconfig.vc	Windows, Embarcadero C++ for Win32 (bcc32c)
@@ -1119,10 +1127,10 @@ To use:
    appropriate location on your path.
 
 
-Microsoft Windows, Embarcadero C++Builder/RAD Studio 12:
+Microsoft Windows, Embarcadero C++Builder/RAD Studio 12-13:
 
 We include makefiles that should work as project files in C++Builder/RAD
-Studio 12 or later.  There is a library makefile that builds the
+Studio 12-13 or later.  There is a library makefile that builds the
 IJG library as a static Win32/Win64/Win64x library, and application
 makefiles that build the sample applications as Win32/Win64/Win64x
 console applications.  (Even if you only want the library, we recommend

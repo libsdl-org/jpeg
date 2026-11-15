@@ -18,6 +18,8 @@ LIBSOURCES = jaricom.c jcapimin.c jcapistd.c jcarith.c jccoefct.c jccolor.c \
 # System dependent sources
 SYSDEPSOURCES = jmemansi.c jmemname.c jmemnobs.c jmemdos.c jmemmac.c
 
+AM_CFLAGS = @UNSAFE_BUFFER_USAGE_CFLAGS@
+
 # Headers which are installed to support the library
 INSTINCLUDES  = jerror.h jmorecfg.h jpeglib.h
 

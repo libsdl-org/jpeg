@@ -2339,16 +2339,18 @@ jpeg_fdct_16x16 (DCTELEM * data, JSAMPARRAY sample_data, JDIMENSION start_col)
 	      CONST_BITS-PASS1_BITS);
 
     tmp10 = MULTIPLY(tmp17 - tmp15, FIX(0.275899379)) +   /* c14[16] = c7[8] */
-	    MULTIPLY(tmp14 - tmp16, FIX(1.387039845));    /* c2[16] = c1[8] */
+	    MULTIPLY(tmp14 - tmp16, FIX(1.387039845)) +   /* c2[16] = c1[8] */
+	    /* Add fudge factor here for final descale. */
+	    (ONE << (CONST_BITS-PASS1_BITS-1));
 
     dataptr[2] = (DCTELEM)
-      DESCALE(tmp10 + MULTIPLY(tmp15, FIX(1.451774982))   /* c6+c14 */
-	      + MULTIPLY(tmp16, FIX(2.172734804)),        /* c2+c10 */
-	      CONST_BITS-PASS1_BITS);
+      RIGHT_SHIFT(tmp10 + MULTIPLY(tmp15, FIX(1.451774982))   /* c6+c14 */
+		  + MULTIPLY(tmp16, FIX(2.172734804)),        /* c2+c10 */
+		  CONST_BITS-PASS1_BITS);
     dataptr[6] = (DCTELEM)
-      DESCALE(tmp10 - MULTIPLY(tmp14, FIX(0.211164243))   /* c2-c6 */
-	      - MULTIPLY(tmp17, FIX(1.061594338)),        /* c10+c14 */
-	      CONST_BITS-PASS1_BITS);
+      RIGHT_SHIFT(tmp10 - MULTIPLY(tmp14, FIX(0.211164243))   /* c2-c6 */
+		  - MULTIPLY(tmp17, FIX(1.061594338)),        /* c10+c14 */
+		  CONST_BITS-PASS1_BITS);
 
     /* Odd part */
 
@@ -2357,9 +2359,13 @@ jpeg_fdct_16x16 (DCTELEM * data, JSAMPARRAY sample_data, JDIMENSION start_col)
     tmp12 = MULTIPLY(tmp0 + tmp2, FIX(1.247225013)) +         /* c5 */
 	    MULTIPLY(tmp5 + tmp7, FIX(0.666655658));          /* c11 */
     tmp13 = MULTIPLY(tmp0 + tmp3, FIX(1.093201867)) +         /* c7 */
-	    MULTIPLY(tmp4 - tmp7, FIX(0.897167586));          /* c9 */
+	    MULTIPLY(tmp4 - tmp7, FIX(0.897167586)) +         /* c9 */
+	    /* Add fudge factor here for final descale. */
+	    (ONE << (CONST_BITS-PASS1_BITS-1));
     tmp14 = MULTIPLY(tmp1 + tmp2, FIX(0.138617169)) +         /* c15 */
-	    MULTIPLY(tmp6 - tmp5, FIX(1.407403738));          /* c1 */
+	    MULTIPLY(tmp6 - tmp5, FIX(1.407403738)) +         /* c1 */
+	    /* Add fudge factor here for final descale. */
+	    (ONE << (CONST_BITS-PASS1_BITS-1));
     tmp15 = MULTIPLY(tmp1 + tmp3, - FIX(0.666655658)) +       /* -c11 */
 	    MULTIPLY(tmp4 + tmp6, - FIX(1.247225013));        /* -c5 */
     tmp16 = MULTIPLY(tmp2 + tmp3, - FIX(1.353318001)) +       /* -c3 */
@@ -2374,10 +2380,10 @@ jpeg_fdct_16x16 (DCTELEM * data, JSAMPARRAY sample_data, JDIMENSION start_col)
     tmp13 += tmp15 + tmp16 + MULTIPLY(tmp3, FIX(1.065388962)) /* c15+c3+c11-c7 */
 	     + MULTIPLY(tmp4, FIX(2.167985692));              /* c1+c13+c5-c9 */
 
-    dataptr[1] = (DCTELEM) DESCALE(tmp10, CONST_BITS-PASS1_BITS);
-    dataptr[3] = (DCTELEM) DESCALE(tmp11, CONST_BITS-PASS1_BITS);
-    dataptr[5] = (DCTELEM) DESCALE(tmp12, CONST_BITS-PASS1_BITS);
-    dataptr[7] = (DCTELEM) DESCALE(tmp13, CONST_BITS-PASS1_BITS);
+    dataptr[1] = (DCTELEM) RIGHT_SHIFT(tmp10, CONST_BITS-PASS1_BITS);
+    dataptr[3] = (DCTELEM) RIGHT_SHIFT(tmp11, CONST_BITS-PASS1_BITS);
+    dataptr[5] = (DCTELEM) RIGHT_SHIFT(tmp12, CONST_BITS-PASS1_BITS);
+    dataptr[7] = (DCTELEM) RIGHT_SHIFT(tmp13, CONST_BITS-PASS1_BITS);
 
     ctr++;
 
@@ -2436,16 +2442,18 @@ jpeg_fdct_16x16 (DCTELEM * data, JSAMPARRAY sample_data, JDIMENSION start_col)
 	      CONST_BITS+PASS2_BITS+2);
 
     tmp10 = MULTIPLY(tmp17 - tmp15, FIX(0.275899379)) +   /* c14[16] = c7[8] */
-	    MULTIPLY(tmp14 - tmp16, FIX(1.387039845));    /* c2[16] = c1[8] */
+	    MULTIPLY(tmp14 - tmp16, FIX(1.387039845)) +   /* c2[16] = c1[8] */
+	    /* Add fudge factor here for final descale. */
+	    (ONE << (CONST_BITS+PASS2_BITS+1));
 
     dataptr[DCTSIZE*2] = (DCTELEM)
-      DESCALE(tmp10 + MULTIPLY(tmp15, FIX(1.451774982))   /* c6+c14 */
-	      + MULTIPLY(tmp16, FIX(2.172734804)),        /* c2+10 */
-	      CONST_BITS+PASS2_BITS+2);
+      RIGHT_SHIFT(tmp10 + MULTIPLY(tmp15, FIX(1.451774982))   /* c6+c14 */
+		  + MULTIPLY(tmp16, FIX(2.172734804)),        /* c2+10 */
+		  CONST_BITS+PASS2_BITS+2);
     dataptr[DCTSIZE*6] = (DCTELEM)
-      DESCALE(tmp10 - MULTIPLY(tmp14, FIX(0.211164243))   /* c2-c6 */
-	      - MULTIPLY(tmp17, FIX(1.061594338)),        /* c10+c14 */
-	      CONST_BITS+PASS2_BITS+2);
+      RIGHT_SHIFT(tmp10 - MULTIPLY(tmp14, FIX(0.211164243))   /* c2-c6 */
+		  - MULTIPLY(tmp17, FIX(1.061594338)),        /* c10+c14 */
+		  CONST_BITS+PASS2_BITS+2);
 
     /* Odd part */
 
@@ -2454,9 +2462,13 @@ jpeg_fdct_16x16 (DCTELEM * data, JSAMPARRAY sample_data, JDIMENSION start_col)
     tmp12 = MULTIPLY(tmp0 + tmp2, FIX(1.247225013)) +         /* c5 */
 	    MULTIPLY(tmp5 + tmp7, FIX(0.666655658));          /* c11 */
     tmp13 = MULTIPLY(tmp0 + tmp3, FIX(1.093201867)) +         /* c7 */
-	    MULTIPLY(tmp4 - tmp7, FIX(0.897167586));          /* c9 */
+	    MULTIPLY(tmp4 - tmp7, FIX(0.897167586)) +         /* c9 */
+	    /* Add fudge factor here for final descale. */
+	    (ONE << (CONST_BITS+PASS2_BITS+1));
     tmp14 = MULTIPLY(tmp1 + tmp2, FIX(0.138617169)) +         /* c15 */
-	    MULTIPLY(tmp6 - tmp5, FIX(1.407403738));          /* c1 */
+	    MULTIPLY(tmp6 - tmp5, FIX(1.407403738)) +         /* c1 */
+	    /* Add fudge factor here for final descale. */
+	    (ONE << (CONST_BITS+PASS2_BITS+1));
     tmp15 = MULTIPLY(tmp1 + tmp3, - FIX(0.666655658)) +       /* -c11 */
 	    MULTIPLY(tmp4 + tmp6, - FIX(1.247225013));        /* -c5 */
     tmp16 = MULTIPLY(tmp2 + tmp3, - FIX(1.353318001)) +       /* -c3 */
@@ -2471,10 +2483,10 @@ jpeg_fdct_16x16 (DCTELEM * data, JSAMPARRAY sample_data, JDIMENSION start_col)
     tmp13 += tmp15 + tmp16 + MULTIPLY(tmp3, FIX(1.065388962)) /* c15+c3+c11-c7 */
 	     + MULTIPLY(tmp4, FIX(2.167985692));              /* c1+c13+c5-c9 */
 
-    dataptr[DCTSIZE*1] = (DCTELEM) DESCALE(tmp10, CONST_BITS+PASS2_BITS+2);
-    dataptr[DCTSIZE*3] = (DCTELEM) DESCALE(tmp11, CONST_BITS+PASS2_BITS+2);
-    dataptr[DCTSIZE*5] = (DCTELEM) DESCALE(tmp12, CONST_BITS+PASS2_BITS+2);
-    dataptr[DCTSIZE*7] = (DCTELEM) DESCALE(tmp13, CONST_BITS+PASS2_BITS+2);
+    dataptr[DCTSIZE*1] = (DCTELEM) RIGHT_SHIFT(tmp10, CONST_BITS+PASS2_BITS+2);
+    dataptr[DCTSIZE*3] = (DCTELEM) RIGHT_SHIFT(tmp11, CONST_BITS+PASS2_BITS+2);
+    dataptr[DCTSIZE*5] = (DCTELEM) RIGHT_SHIFT(tmp12, CONST_BITS+PASS2_BITS+2);
+    dataptr[DCTSIZE*7] = (DCTELEM) RIGHT_SHIFT(tmp13, CONST_BITS+PASS2_BITS+2);
 
     dataptr++;			/* advance pointer to next column */
     wsptr++;			/* advance pointer to next column */
@@ -2548,16 +2560,18 @@ jpeg_fdct_16x8 (DCTELEM * data, JSAMPARRAY sample_data, JDIMENSION start_col)
 	      CONST_BITS-PASS1_BITS);
 
     tmp10 = MULTIPLY(tmp17 - tmp15, FIX(0.275899379)) +   /* c14[16] = c7[8] */
-	    MULTIPLY(tmp14 - tmp16, FIX(1.387039845));    /* c2[16] = c1[8] */
+	    MULTIPLY(tmp14 - tmp16, FIX(1.387039845)) +   /* c2[16] = c1[8] */
+	    /* Add fudge factor here for final descale. */
+	    (ONE << (CONST_BITS-PASS1_BITS-1));
 
     dataptr[2] = (DCTELEM)
-      DESCALE(tmp10 + MULTIPLY(tmp15, FIX(1.451774982))   /* c6+c14 */
-	      + MULTIPLY(tmp16, FIX(2.172734804)),        /* c2+c10 */
-	      CONST_BITS-PASS1_BITS);
+      RIGHT_SHIFT(tmp10 + MULTIPLY(tmp15, FIX(1.451774982))   /* c6+c14 */
+		  + MULTIPLY(tmp16, FIX(2.172734804)),        /* c2+c10 */
+		  CONST_BITS-PASS1_BITS);
     dataptr[6] = (DCTELEM)
-      DESCALE(tmp10 - MULTIPLY(tmp14, FIX(0.211164243))   /* c2-c6 */
-	      - MULTIPLY(tmp17, FIX(1.061594338)),        /* c10+c14 */
-	      CONST_BITS-PASS1_BITS);
+      RIGHT_SHIFT(tmp10 - MULTIPLY(tmp14, FIX(0.211164243))   /* c2-c6 */
+		  - MULTIPLY(tmp17, FIX(1.061594338)),        /* c10+c14 */
+		  CONST_BITS-PASS1_BITS);
 
     /* Odd part */
 
@@ -2566,9 +2580,13 @@ jpeg_fdct_16x8 (DCTELEM * data, JSAMPARRAY sample_data, JDIMENSION start_col)
     tmp12 = MULTIPLY(tmp0 + tmp2, FIX(1.247225013)) +         /* c5 */
 	    MULTIPLY(tmp5 + tmp7, FIX(0.666655658));          /* c11 */
     tmp13 = MULTIPLY(tmp0 + tmp3, FIX(1.093201867)) +         /* c7 */
-	    MULTIPLY(tmp4 - tmp7, FIX(0.897167586));          /* c9 */
+	    MULTIPLY(tmp4 - tmp7, FIX(0.897167586)) +         /* c9 */
+	    /* Add fudge factor here for final descale. */
+	    (ONE << (CONST_BITS-PASS1_BITS-1));
     tmp14 = MULTIPLY(tmp1 + tmp2, FIX(0.138617169)) +         /* c15 */
-	    MULTIPLY(tmp6 - tmp5, FIX(1.407403738));          /* c1 */
+	    MULTIPLY(tmp6 - tmp5, FIX(1.407403738)) +         /* c1 */
+	    /* Add fudge factor here for final descale. */
+	    (ONE << (CONST_BITS-PASS1_BITS-1));
     tmp15 = MULTIPLY(tmp1 + tmp3, - FIX(0.666655658)) +       /* -c11 */
 	    MULTIPLY(tmp4 + tmp6, - FIX(1.247225013));        /* -c5 */
     tmp16 = MULTIPLY(tmp2 + tmp3, - FIX(1.353318001)) +       /* -c3 */
@@ -2583,10 +2601,10 @@ jpeg_fdct_16x8 (DCTELEM * data, JSAMPARRAY sample_data, JDIMENSION start_col)
     tmp13 += tmp15 + tmp16 + MULTIPLY(tmp3, FIX(1.065388962)) /* c15+c3+c11-c7 */
 	     + MULTIPLY(tmp4, FIX(2.167985692));              /* c1+c13+c5-c9 */
 
-    dataptr[1] = (DCTELEM) DESCALE(tmp10, CONST_BITS-PASS1_BITS);
-    dataptr[3] = (DCTELEM) DESCALE(tmp11, CONST_BITS-PASS1_BITS);
-    dataptr[5] = (DCTELEM) DESCALE(tmp12, CONST_BITS-PASS1_BITS);
-    dataptr[7] = (DCTELEM) DESCALE(tmp13, CONST_BITS-PASS1_BITS);
+    dataptr[1] = (DCTELEM) RIGHT_SHIFT(tmp10, CONST_BITS-PASS1_BITS);
+    dataptr[3] = (DCTELEM) RIGHT_SHIFT(tmp11, CONST_BITS-PASS1_BITS);
+    dataptr[5] = (DCTELEM) RIGHT_SHIFT(tmp12, CONST_BITS-PASS1_BITS);
+    dataptr[7] = (DCTELEM) RIGHT_SHIFT(tmp13, CONST_BITS-PASS1_BITS);
 
     dataptr += DCTSIZE;		/* advance pointer to next row */
   }
@@ -3690,16 +3708,18 @@ jpeg_fdct_8x16 (DCTELEM * data, JSAMPARRAY sample_data, JDIMENSION start_col)
 	      CONST_BITS+PASS2_BITS+1);
 
     tmp10 = MULTIPLY(tmp17 - tmp15, FIX(0.275899379)) +   /* c14[16] = c7[8] */
-	    MULTIPLY(tmp14 - tmp16, FIX(1.387039845));    /* c2[16] = c1[8] */
+	    MULTIPLY(tmp14 - tmp16, FIX(1.387039845)) +   /* c2[16] = c1[8] */
+	    /* Add fudge factor here for final descale. */
+	    (ONE << (CONST_BITS+PASS2_BITS));
 
     dataptr[DCTSIZE*2] = (DCTELEM)
-      DESCALE(tmp10 + MULTIPLY(tmp15, FIX(1.451774982))   /* c6+c14 */
-	      + MULTIPLY(tmp16, FIX(2.172734804)),        /* c2+c10 */
-	      CONST_BITS+PASS2_BITS+1);
+      RIGHT_SHIFT(tmp10 + MULTIPLY(tmp15, FIX(1.451774982))   /* c6+c14 */
+		  + MULTIPLY(tmp16, FIX(2.172734804)),        /* c2+c10 */
+		  CONST_BITS+PASS2_BITS+1);
     dataptr[DCTSIZE*6] = (DCTELEM)
-      DESCALE(tmp10 - MULTIPLY(tmp14, FIX(0.211164243))   /* c2-c6 */
-	      - MULTIPLY(tmp17, FIX(1.061594338)),        /* c10+c14 */
-	      CONST_BITS+PASS2_BITS+1);
+      RIGHT_SHIFT(tmp10 - MULTIPLY(tmp14, FIX(0.211164243))   /* c2-c6 */
+		  - MULTIPLY(tmp17, FIX(1.061594338)),        /* c10+c14 */
+		  CONST_BITS+PASS2_BITS+1);
 
     /* Odd part */
 
@@ -3708,9 +3728,13 @@ jpeg_fdct_8x16 (DCTELEM * data, JSAMPARRAY sample_data, JDIMENSION start_col)
     tmp12 = MULTIPLY(tmp0 + tmp2, FIX(1.247225013)) +         /* c5 */
 	    MULTIPLY(tmp5 + tmp7, FIX(0.666655658));          /* c11 */
     tmp13 = MULTIPLY(tmp0 + tmp3, FIX(1.093201867)) +         /* c7 */
-	    MULTIPLY(tmp4 - tmp7, FIX(0.897167586));          /* c9 */
+	    MULTIPLY(tmp4 - tmp7, FIX(0.897167586)) +         /* c9 */
+	    /* Add fudge factor here for final descale. */
+	    (ONE << (CONST_BITS+PASS2_BITS));
     tmp14 = MULTIPLY(tmp1 + tmp2, FIX(0.138617169)) +         /* c15 */
-	    MULTIPLY(tmp6 - tmp5, FIX(1.407403738));          /* c1 */
+	    MULTIPLY(tmp6 - tmp5, FIX(1.407403738)) +         /* c1 */
+	    /* Add fudge factor here for final descale. */
+	    (ONE << (CONST_BITS+PASS2_BITS));
     tmp15 = MULTIPLY(tmp1 + tmp3, - FIX(0.666655658)) +       /* -c11 */
 	    MULTIPLY(tmp4 + tmp6, - FIX(1.247225013));        /* -c5 */
     tmp16 = MULTIPLY(tmp2 + tmp3, - FIX(1.353318001)) +       /* -c3 */
@@ -3725,10 +3749,10 @@ jpeg_fdct_8x16 (DCTELEM * data, JSAMPARRAY sample_data, JDIMENSION start_col)
     tmp13 += tmp15 + tmp16 + MULTIPLY(tmp3, FIX(1.065388962)) /* c15+c3+c11-c7 */
 	     + MULTIPLY(tmp4, FIX(2.167985692));              /* c1+c13+c5-c9 */
 
-    dataptr[DCTSIZE*1] = (DCTELEM) DESCALE(tmp10, CONST_BITS+PASS2_BITS+1);
-    dataptr[DCTSIZE*3] = (DCTELEM) DESCALE(tmp11, CONST_BITS+PASS2_BITS+1);
-    dataptr[DCTSIZE*5] = (DCTELEM) DESCALE(tmp12, CONST_BITS+PASS2_BITS+1);
-    dataptr[DCTSIZE*7] = (DCTELEM) DESCALE(tmp13, CONST_BITS+PASS2_BITS+1);
+    dataptr[DCTSIZE*1] = (DCTELEM) RIGHT_SHIFT(tmp10, CONST_BITS+PASS2_BITS+1);
+    dataptr[DCTSIZE*3] = (DCTELEM) RIGHT_SHIFT(tmp11, CONST_BITS+PASS2_BITS+1);
+    dataptr[DCTSIZE*5] = (DCTELEM) RIGHT_SHIFT(tmp12, CONST_BITS+PASS2_BITS+1);
+    dataptr[DCTSIZE*7] = (DCTELEM) RIGHT_SHIFT(tmp13, CONST_BITS+PASS2_BITS+1);
 
     dataptr++;			/* advance pointer to next column */
     wsptr++;			/* advance pointer to next column */

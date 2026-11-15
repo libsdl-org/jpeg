@@ -2,12 +2,12 @@
  * cdjpeg.h
  *
  * Copyright (C) 1994-1997, Thomas G. Lane.
- * Modified 2019 by Guido Vollbeding.
+ * Modified 2019-2026 by Guido Vollbeding.
  * This file is part of the Independent JPEG Group's software.
  * For conditions of distribution and use, see the accompanying README file.
  *
- * This file contains common declarations for the sample applications
- * cjpeg and djpeg.  It is NOT used by the core JPEG library.
+ * This file contains common declarations for the sample applications cjpeg,
+ * djpeg, and jpegtran.  It is NOT used by the core JPEG library.
  */
 
 #define JPEG_CJPEG_DJPEG	/* define proper options in jconfig.h */
@@ -16,6 +16,7 @@
 #include "jpeglib.h"
 #include "jerror.h"		/* get library error codes too */
 #include "cderror.h"		/* get application-specific error codes */
+#include <limits.h>		/* for LONG_MAX (maxmemory range checks) */
 
 
 /*
